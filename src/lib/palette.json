@@ -1,0 +1,20 @@
+{
+  "light": {
+    "background": "#F8FAFC",
+    "card": "#FFFFFF",
+    "border": "#E2E8F0",
+    "text": "#0F172A",
+    "muted": "#475569",
+    "primary": "#1D4ED8",
+    "onPrimary": "#FFFFFF"
+  },
+  "dark": {
+    "background": "#0B1120",
+    "card": "#1E293B",
+    "border": "#334155",
+    "text": "#F1F5F9",
+    "muted": "#CBD5E1",
+    "primary": "#60A5FA",
+    "onPrimary": "#0B1120"
+  }
+}

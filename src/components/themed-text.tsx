@@ -1,57 +1,26 @@
-import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
+import { Text, type TextProps } from 'react-native';
 
-import { Fonts, ThemeColor } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+type Variant = 'title' | 'subtitle' | 'body' | 'caption';
 
-export type ThemedTextProps = TextProps & {
-  type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
-  themeColor?: ThemeColor;
+const variantClasses: Record<Variant, string> = {
+  title: 'text-3xl font-bold text-text dark:text-text-dark',
+  subtitle: 'text-lg font-semibold text-text dark:text-text-dark',
+  body: 'text-base text-text dark:text-text-dark',
+  caption: 'text-sm text-muted dark:text-muted-dark',
 };
 
-export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
-  const theme = useTheme();
+export type ThemedTextProps = TextProps & {
+  variant?: Variant;
+  className?: string;
+};
 
-  return <Text style={[{ color: theme[themeColor ?? 'text'] }, styles[type], style]} {...rest} />;
+export function ThemedText({ variant = 'body', className = '', ...props }: ThemedTextProps) {
+  return (
+    <Text
+      accessibilityRole={variant === 'title' || variant === 'subtitle' ? 'header' : undefined}
+      maxFontSizeMultiplier={2}
+      className={`${variantClasses[variant]} ${className}`}
+      {...props}
+    />
+  );
 }
-
-const styles = StyleSheet.create({
-  small: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 500,
-  },
-  smallBold: {
-    fontSize: 14,
-    lineHeight: 20,
-    fontWeight: 700,
-  },
-  default: {
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: 500,
-  },
-  title: {
-    fontSize: 48,
-    fontWeight: 600,
-    lineHeight: 52,
-  },
-  subtitle: {
-    fontSize: 32,
-    lineHeight: 44,
-    fontWeight: 600,
-  },
-  link: {
-    lineHeight: 30,
-    fontSize: 14,
-  },
-  linkPrimary: {
-    lineHeight: 30,
-    fontSize: 14,
-    color: '#3c87f7',
-  },
-  code: {
-    fontFamily: Fonts.mono,
-    fontWeight: Platform.select({ android: 700 }) ?? 500,
-    fontSize: 12,
-  },
-});

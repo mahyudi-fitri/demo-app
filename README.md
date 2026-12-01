@@ -1,56 +1,105 @@
-# Welcome to your Expo app 👋
+# Demo App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A minimal Expo (SDK 58) starter with two tabs:
 
-## Get started
+- **Home** – welcome header, sample cards and a persisted counter (Zustand).
+- **Settings** – theme selector (System / Light / Dark, persisted) and app version.
 
-1. Install dependencies
+## Tech stack
 
-   ```bash
-   npm install
-   ```
+- Expo SDK 58 + TypeScript (strict)
+- Expo Router (JS tabs, typed routes)
+- NativeWind v4 (Tailwind CSS 3), class-based light/dark theme
+- Zustand persisted to `react-native-mmkv`
+- `@expo/vector-icons` (Ionicons)
+- ESLint (`eslint-config-expo`) + Prettier (with Tailwind class sorting)
 
-2. Start the app
+## Project structure
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+src/
+  app/                 # Routes (Expo Router)
+    _layout.tsx        # Root layout: global CSS, theme provider, status bar
+    (tabs)/
+      _layout.tsx      # Tab navigator
+      index.tsx        # Home
+      settings.tsx     # Settings
+  components/          # Button, Card, Screen, SegmentedControl, ThemedText
+  store/               # MMKV storage adapter + theme/counter stores
+  lib/                 # Theme palette, hooks, constants
+  global.css           # Tailwind directives
+assets/                # App icon, splash, favicon
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Colors live in `src/lib/palette.json` and are shared by `tailwind.config.js` (as `bg-card dark:bg-card-dark`, etc.) and the navigation theme.
 
-### Other setup steps
+## Getting started
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npm install
+```
 
-## Learn more
+`react-native-mmkv` is a native module, so the app **does not run in Expo Go**. Use a development build:
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npm run ios        # npx expo run:ios  (local build, needs Xcode)
+npm run android    # npx expo run:android (local build, needs Android Studio)
+# or build in the cloud
+npx eas-cli@latest build --profile development --platform ios|android
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Then start the dev server with `npm start`. The web version runs with `npm run web`.
 
-## Join the community
+## Scripts
 
-Join our community of developers creating universal apps.
+| Script                         | Description                                                      |
+| ------------------------------ | ---------------------------------------------------------------- |
+| `npm start`                    | Start the dev server                                             |
+| `npm run ios/android`          | Build and run a dev build                                        |
+| `npm run web`                  | Run in the browser                                               |
+| `npm run lint`                 | ESLint (includes Prettier)                                       |
+| `npm run format`               | Format all files with Prettier                                   |
+| `npm run typecheck`            | TypeScript check                                                 |
+| `npm run build:apk`            | Build an installable APK on EAS (cloud)                          |
+| `npm run build:apk:local`      | Build the APK locally (needs Android SDK + JDK)                  |
+| `npm run build:ios:preview`    | Build a preview IPA on EAS and upload it to TestFlight           |
+| `npm run build:ios:production` | Build a production IPA on EAS and upload it to TestFlight        |
+| `npm run submit:ios`           | Re-upload the latest iOS build to App Store Connect / TestFlight |
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| `npm run update:preview` | Publish an OTA update to the `preview` channel |
+| `npm run update:production` | Publish an OTA update to the `production` channel |
+
+Before your first EAS build, run `npx eas-cli@latest login` and `npx eas-cli@latest init` once.
+
+iOS builds run in the EAS cloud (no Xcode needed) and require an Apple Developer account. Preview and production builds land in the same TestFlight app; tell them apart by build number.
+
+## EAS build profiles (`eas.json`)
+
+| Profile              | Purpose                                                 |
+| -------------------- | ------------------------------------------------------- |
+| `development`        | Dev client build, internal distribution                 |
+| `preview`            | Internal testing build (APK on Android, ad hoc on iOS)  |
+| `preview-testflight` | Store-signed iOS build with preview env, for TestFlight |
+| `production`         | Store build, build number auto-incremented remotely     |
+
+```bash
+npx eas-cli@latest build --profile production --platform all
+npx eas-cli@latest submit --profile production --platform all
+```
+
+App identifiers: iOS `com.mbsb.demoapp`, Android `com.mbsb.demoapp`.
+
+## Over-the-air updates (EAS Update)
+
+JavaScript and asset changes can be shipped without a new store build.
+
+- Builds check for an update on launch, download it in the background and apply it on the **next restart**. Users can also tap **Settings › About › Check for updates**.
+- Channels: `preview` and `preview-testflight` builds use the `preview` channel; `production` builds use `production`.
+- The runtime version uses the `fingerprint` policy: when native code or config changes (new native package, app.json plugin changes…), the runtime changes and you must **create a new build**; updates only reach builds with a matching runtime.
+
+```bash
+npm run update:preview -- --message "Fix counter label"
+npm run update:production -- --message "Fix counter label"
+```
+
+To test: install a preview build, publish an update, then force-close and reopen the app twice (or use the in-app button).
